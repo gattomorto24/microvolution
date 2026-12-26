@@ -120,6 +120,11 @@ a { color: var(--testo); }
   const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
   $('#schermo').hidden = !apple || navigator.standalone === true;
 
+  // uscita dal gioco (SceneManager.quit_game): la pagina riparte senza motore e chiede se giocare ancora
+  window.mvEsci = () => { try { sessionStorage.setItem('chiuso', '1'); } catch {} location.reload(); };
+  let chiuso = null; try { chiuso = sessionStorage.getItem('chiuso'); sessionStorage.removeItem('chiuso'); } catch {}
+  if (chiuso) { stop('Hai chiuso il gioco. I progressi sono salvati.', 'You closed the game. Your progress is saved.'); again('Gioca ancora', 'Play again'); return; }
+
   if (!G) { stop('Il gioco non si è caricato. Controlla la rete.', 'The game did not load. Check your connection.'); again('Riprova', 'Try again'); return; }
   const base = G.versione + '/index', s = document.createElement('script');
   const guasto = (e) => { console.error(e); stop('Il gioco non si è avviato. Controlla la rete e lo spazio libero.', 'The game did not start. Check your connection and free space.'); again('Riprova', 'Try again'); };
@@ -128,14 +133,13 @@ a { color: var(--testo); }
   s.onload = () => {
     if (Engine.getMissingFeatures({ threads: false }).length) { stop('Questo browser è troppo vecchio per il gioco: serve WebGL 2.', 'This browser is too old for the game: it needs WebGL 2.'); return; }
     const engine = new Engine({ canvas, executable: base, args: [], fileSizes: G.pesi, canvasResizePolicy: 2, focusCanvas: true, experimentalVK: false, gdextensionLibs: [], emscriptenPoolSize: 8, godotPoolSize: 4 });
-    const mb = (n) => (n / 1048576).toFixed(0);
     engine.startGame({
       onProgress: (ora, tutto) => {
         if (!tutto) return;
         barra.style.transform = `scaleX(${Math.min(1, ora / tutto)})`;
-        if (ora >= tutto) say('Preparo l\'acqua…', 'Preparing the water…'); else say(`${mb(ora)} di ${mb(tutto)} MB`, `${mb(ora)} of ${mb(tutto)} MB`);
+        if (ora >= tutto) say('Preparo l\'acqua…', 'Preparing the water…'); else say(`Carico il gioco: ${Math.floor(ora / tutto * 100)}%`, `Loading the game: ${Math.floor(ora / tutto * 100)}%`);
       },
-      onExit: () => { stop('Hai chiuso il gioco. I progressi sono salvati.', 'You closed the game. Your progress is saved.'); again('Gioca ancora', 'Play again'); },
+      onExit: () => { stop('Il gioco si è fermato.', 'The game stopped.'); again('Riprova', 'Try again'); },
     }).then(() => {
       const ime = $('.ime'); if (ime) cede(ime, matchMedia('(pointer: coarse)').matches);
       attesa.classList.add('via'); setTimeout(() => { if (attesa.classList.contains('via')) attesa.hidden = true; }, 600);

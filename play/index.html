@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Gioca a MICROVOLUTION</title>
+<meta name="description" content="Gioca a MICROVOLUTION dal browser, anche su iPhone e iPad, senza installare niente.">
+<meta name="theme-color" content="#03121d">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Gioca a MICROVOLUTION">
+<meta property="og:description" content="Dal browser, anche su iPhone e iPad, senza installare niente.">
+<meta property="og:url" content="https://gattomorto24.github.io/microvolution/play/">
+<meta property="og:image" content="https://gattomorto24.github.io/microvolution/img/anteprima.jpg">
+<link rel="canonical" href="https://gattomorto24.github.io/microvolution/play/">
+<link rel="icon" href="../img/icona.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icona-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Microvolution">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<script>
+(function (d) {
+  var l; try { l = localStorage.getItem('lingua'); } catch (e) {}
+  d.lang = l === 'it' || l === 'en' ? l : (/^it\b/i.test(navigator.language || '') ? 'it' : 'en');
+})(document.documentElement);
+</script>
+<style>
+:root { --fondo: #03121d; --testo: #eafcff; --piano: #a9cfda; --azione: #5ff2dc; --azione-scuro: #04302f; --bordo: rgba(150, 226, 236, .22);
+  font-family: "Avenir Next", "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", system-ui, sans-serif; color: var(--testo); background: var(--fondo); -webkit-text-size-adjust: 100%; }
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; }
+body { position: fixed; inset: 0; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+html[lang="it"] [lang="en"], html[lang="en"] [lang="it"], [hidden] { display: none !important; }
+canvas { display: block; outline: none; }
+p { margin: 0; line-height: 1.5; }
+a { color: var(--testo); }
+.velo { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 20px; text-align: center; background: var(--fondo); }
+#attesa { background: radial-gradient(90% 90% at 50% 45%, rgba(10, 74, 86, .55), rgba(3, 18, 29, .94) 72%), url(../img/amb_surface-m.webp) center / cover, var(--fondo); transition: opacity .5s; }
+#attesa.via { opacity: 0; pointer-events: none; }
+.logo { width: min(74vw, 460px); height: auto; }
+.bestia { width: auto; height: min(26vh, 150px); animation: nuota 5s ease-in-out infinite alternate; }
+@keyframes nuota { from { transform: translate(-10px, 4px) rotate(-2deg); } to { transform: translate(10px, -5px) rotate(2deg); } }
+.barra { width: min(74vw, 360px); height: 8px; border-radius: 99px; background: rgba(214, 255, 248, .16); overflow: hidden; }
+.barra i { display: block; height: 100%; width: 100%; border-radius: inherit; background: var(--azione); transform-origin: 0 50%; transform: scaleX(0); transition: transform .25s; }
+#stato { color: var(--piano); min-height: 1.5em; font-variant-numeric: tabular-nums; }
+.consiglio { max-width: 30rem; font-size: .9375rem; color: var(--piano); }
+.tasto { font: inherit; font-weight: 660; min-height: 52px; padding: 0 28px; border: 0; border-radius: 999px; background: var(--azione); color: var(--azione-scuro); cursor: pointer; }
+#gira { z-index: 3; display: none; }
+#gira svg { width: 84px; height: 84px; color: var(--azione); animation: ruota 2.6s ease-in-out infinite; }
+#gira strong { font-size: 1.375rem; font-weight: 640; }
+@keyframes ruota { 0%, 25% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
+@media (orientation: portrait) and (pointer: coarse) { #gira { display: flex; } }
+@media (prefers-reduced-motion: reduce) { .bestia, #gira svg { animation: none; } }
+@media (max-height: 420px) { .velo { gap: 8px; } }
+#penna { position: absolute; z-index: 4; inset: 0; background: rgba(3, 18, 29, .72); }
+#penna form { display: flex; gap: 10px; max-width: 640px; margin: 0 auto; padding: 12px; }
+#penna input { flex: 1; min-width: 0; height: 48px; padding: 0 16px; font: inherit; font-size: 1.125rem; color: var(--testo); background: #06222f; border: 1.5px solid var(--azione); border-radius: 14px; outline: none; -webkit-user-select: text; user-select: text; -webkit-appearance: none; appearance: none; }
+#penna .tasto { min-height: 48px; padding: 0 22px; border-radius: 14px; }
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0"></canvas>
+
+<div class="velo" id="attesa">
+  <img class="logo" src="../img/logo.svg" alt="MICROVOLUTION" width="620" height="64">
+  <img class="bestia" src="../img/nuoto.webp" alt="" width="420" height="200">
+  <div class="barra" role="progressbar" aria-label="Caricamento"><i></i></div>
+  <p id="stato"></p>
+  <p class="consiglio" id="schermo" hidden><span lang="it">Per giocare a tutto schermo: tocca Condividi, poi «Aggiungi alla schermata Home», e apri il gioco da lì.</span><span lang="en">To play full screen: tap Share, then "Add to Home Screen", and open the game from there.</span></p>
+  <button class="tasto" id="ancora" type="button" hidden></button>
+</div>
+
+<div class="velo" id="gira">
+  <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><rect x="14" y="5" width="20" height="38" rx="4"/><path d="M21 38h6"/></svg>
+  <strong><span lang="it">Gira il telefono</span><span lang="en">Turn your phone</span></strong>
+  <p class="consiglio"><span lang="it">Si gioca in orizzontale. Se non gira, spegni il blocco rotazione.</span><span lang="en">The game plays in landscape. If it doesn't turn, switch off rotation lock.</span></p>
+</div>
+
+<div id="penna" hidden><form autocomplete="off"><input autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><button class="tasto" type="submit">OK</button></form></div>
+
+<noscript><div class="velo">Serve JavaScript. / JavaScript is required.</div></noscript>
+<script src="gioco.js"></script>
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s), it = document.documentElement.lang === 'it', G = window.GIOCO;
+  const attesa = $('#attesa'), stato = $('#stato'), barra = $('.barra i'), canvas = $('#canvas');
+  const say = (a, b) => { stato.textContent = it ? a : b; };
+  const again = (a, b) => { const t = $('#ancora'); t.textContent = it ? a : b; t.hidden = false; t.onclick = () => location.reload(); };
+  const stop = (a, b) => { attesa.hidden = false; attesa.classList.remove('via'); $('.barra').hidden = true; say(a, b); };
+
+  // --- tastiera: scripts/ui/web_text.gd chiama mvScrivi al tocco di una casella; dev'essere aperta dentro quel tocco
+  const penna = $('#penna'), form = $('#penna form'), riga = $('#penna input');
+  let rispondi = null;
+  // Il motore riporta di continuo il fuoco su di sé o su un suo elemento nascosto: mentre si scrive chiuderebbe la tastiera,
+  // e su un telefono quell'elemento la aprirebbe a vuoto.
+  const cede = (el, mai) => { const f = el.focus; el.focus = (...a) => { if (!rispondi && !mai) f.apply(el, a); }; };
+  cede(canvas, false);
+  const chiudi = (ok) => {
+    if (!rispondi) return;
+    const r = rispondi; rispondi = null;
+    riga.blur(); penna.hidden = true; scrollTo(0, 0); canvas.focus();
+    r(riga.value, ok);
+  };
+  window.mvScrivi = (testo, nome, segreto, max, risposta) => {
+    rispondi = risposta; penna.hidden = false;
+    riga.type = segreto ? 'password' : 'text';
+    riga.autocomplete = segreto ? 'current-password' : 'off';
+    riga.placeholder = nome; riga.setAttribute('aria-label', nome);
+    if (max > 0) riga.maxLength = max; else riga.removeAttribute('maxlength');
+    riga.value = testo; riga.focus();
+    if (!segreto) riga.setSelectionRange(testo.length, testo.length);
+  };
+  form.addEventListener('submit', (e) => { e.preventDefault(); chiudi(true); });
+  penna.addEventListener('click', (e) => { if (e.target === penna) chiudi(false); });
+  riga.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Escape') chiudi(false); });
+  for (const t of ['keyup', 'keypress']) riga.addEventListener(t, (e) => e.stopPropagation());
+
+  for (const g of ['gesturestart', 'dblclick', 'contextmenu']) document.addEventListener(g, (e) => e.preventDefault());
+  const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
+  $('#schermo').hidden = !apple || navigator.standalone === true;
+
+  if (!G) { stop('Il gioco non si è caricato. Controlla la rete.', 'The game did not load. Check your connection.'); again('Riprova', 'Try again'); return; }
+  const base = G.versione + '/index', s = document.createElement('script');
+  const guasto = (e) => { console.error(e); stop('Il gioco non si è avviato. Controlla la rete e lo spazio libero.', 'The game did not start. Check your connection and free space.'); again('Riprova', 'Try again'); };
+  s.src = base + '.js';
+  s.onerror = guasto;
+  s.onload = () => {
+    if (Engine.getMissingFeatures({ threads: false }).length) { stop('Questo browser è troppo vecchio per il gioco: serve WebGL 2.', 'This browser is too old for the game: it needs WebGL 2.'); return; }
+    const engine = new Engine({ canvas, executable: base, args: [], fileSizes: G.pesi, canvasResizePolicy: 2, focusCanvas: true, experimentalVK: false, gdextensionLibs: [], emscriptenPoolSize: 8, godotPoolSize: 4 });
+    const mb = (n) => (n / 1048576).toFixed(0);
+    engine.startGame({
+      onProgress: (ora, tutto) => {
+        if (!tutto) return;
+        barra.style.transform = `scaleX(${Math.min(1, ora / tutto)})`;
+        if (ora >= tutto) say('Preparo l\'acqua…', 'Preparing the water…'); else say(`${mb(ora)} di ${mb(tutto)} MB`, `${mb(ora)} of ${mb(tutto)} MB`);
+      },
+      onExit: () => { stop('Hai chiuso il gioco. I progressi sono salvati.', 'You closed the game. Your progress is saved.'); again('Gioca ancora', 'Play again'); },
+    }).then(() => {
+      const ime = $('.ime'); if (ime) cede(ime, matchMedia('(pointer: coarse)').matches);
+      attesa.classList.add('via'); setTimeout(() => { if (attesa.classList.contains('via')) attesa.hidden = true; }, 600);
+      navigator.storage?.persist?.().catch(() => {});       // chiede al browser di non buttare i progressi
+      if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready)
+        .then((r) => r.active.postMessage({ versione: G.versione, file: G.file.map((f) => new URL(f, location.href).href) })).catch(console.warn);
+    }).catch(guasto);
+  };
+  document.body.append(s);
+  say('Carico il gioco…', 'Loading the game…');
+})();
+</script>
+</body>
+</html>

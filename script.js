@@ -77,7 +77,7 @@
   }
 
   // --- il file giusto per primo
-  const ua = navigator.userAgent, mine = /Android/.test(ua) ? 'android' : /iPhone|iPad/.test(ua) || (/Mac/.test(ua) && navigator.maxTouchPoints > 1) ? '' : /Windows/.test(ua) ? 'windows' : /Mac/.test(ua) ? 'mac' : '';
+  const ua = navigator.userAgent, mine = /Android/.test(ua) ? 'android' : /iPhone|iPad/.test(ua) || (/Mac/.test(ua) && navigator.maxTouchPoints > 1) ? 'iphone' : /Windows/.test(ua) ? 'windows' : /Mac/.test(ua) ? 'mac' : '';
   const row = mine && $(`[data-sistema="${mine}"]`);
   if (row) { row.classList.add('tuo'); root.classList.add('noto'); }
 

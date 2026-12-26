@@ -49,6 +49,8 @@ nav a:hover { color: var(--azione); }
 .scarica { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 28px; border-radius: 999px; background: var(--azione); color: var(--azione-scuro); font-weight: 660; text-decoration: none; transition: background .2s, transform .2s; }
 .scarica:hover { background: #a4fff0; }
 .scarica:active { transform: scale(.98); }
+.scarica.seconda { background: rgba(3, 18, 29, .5); color: var(--testo); box-shadow: inset 0 0 0 1.5px var(--bordo); }
+.scarica.seconda:hover { box-shadow: inset 0 0 0 1.5px var(--azione); color: var(--azione); }
 .righello { display: none; }
 
 html:not(.moto) .mondo:first-child .didascalia { display: none; }      /* senza animazioni c'è già il testo iniziale */

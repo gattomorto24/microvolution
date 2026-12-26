@@ -1,0 +1,14 @@
+{
+  "name": "MICROVOLUTION",
+  "short_name": "Microvolution",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#03121d",
+  "theme_color": "#03121d",
+  "icons": [
+    { "src": "icona-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icona-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

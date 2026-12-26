@@ -1,0 +1,1 @@
+window.GIOCO = {"versione": "v-56402c6a47", "pesi": {"v-56402c6a47/index.wasm": 39514754, "v-56402c6a47/index.pck": 9259632}, "file": ["v-56402c6a47/index.js", "v-56402c6a47/index.wasm", "v-56402c6a47/index.pck", "v-56402c6a47/index.audio.worklet.js", "v-56402c6a47/index.audio.position.worklet.js"]};

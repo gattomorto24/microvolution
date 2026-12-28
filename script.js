@@ -5,7 +5,7 @@
   const smooth = (v) => { v = clamp(v); return v * v * (3 - 2 * v); };
   const num = (v) => Math.round(v).toLocaleString(root.lang === 'it' ? 'it-IT' : 'en-US', { useGrouping: 'always' });
   const TITLES = { it: "MICROVOLUTION — dalla goccia all'oceano", en: 'MICROVOLUTION — from droplet to ocean' };
-  const TIERS = [[0, 'Micro', 'Micro'], [25, 'Piccolo', 'Small'], [80, 'Sviluppato', 'Developed'], [160, 'Dominante', 'Dominant'], [300, 'Larva', 'Larva'], [900, 'Girino', 'Tadpole'], [2500, 'Protopesce', 'Proto-fish'], [5000, 'Corazzato', 'Armored'], [10000, 'Pesciolino', 'Fry'], [16000, 'Pesce', 'Fish'], [25000, 'Pesce predatore', 'Hunter fish'], [35000, 'Pesce grande', 'Big fish'], [50000, 'Gigante', 'Giant'], [70000, 'Titano', 'Titan'], [100000, 'Leviatano', 'Leviathan']];
+  const TIERS = [[0, 'Micro', 'Micro'], [25, 'Piccolo', 'Small'], [80, 'Sviluppato', 'Developed'], [160, 'Dominante', 'Dominant'], [300, 'Larva', 'Larva'], [900, 'Girino', 'Tadpole'], [2500, 'Protopesce', 'Proto-fish'], [5000, 'Corazzato', 'Armored'], [10000, 'Pesciolino', 'Fry'], [16000, 'Pesce', 'Fish'], [25000, 'Pesce predatore', 'Hunter fish'], [35000, 'Pesce grande', 'Big fish'], [50000, 'Gigante', 'Giant'], [70000, 'Titano', 'Titan'], [100000, 'Leviatano', 'Leviathan'], [200000, 'Behemoth', 'Behemoth'], [500000, 'Colosso', 'Colossus'], [1000000, 'Sovrano degli oceani', 'Sovereign of the oceans'], [2500000, 'Leggenda vivente', 'Living legend'], [5000000, 'Forza della natura', 'Force of nature'], [10000000, 'Isola vivente', 'Living island'], [25000000, 'Continente vivente', 'Living continent'], [50000000, 'Pianeta vivente', 'Living planet'], [100000000, 'Divinità del mare', 'Deity of the sea']];
   const worlds = $$('.mondo').map((el) => ({ el, beast: $('.bestia', el), text: $('.didascalia', el), a: +el.dataset.da, b: +el.dataset.a }));
 
   // --- lingua
@@ -13,7 +13,7 @@
   function speak(lang) {
     root.lang = lang;
     if (worlds.length) document.title = TITLES[lang];
-    for (const w of worlds) $('.misura', w.el).textContent = `${num(w.a)} → ${num(w.b)}`;
+    for (const w of worlds) $('.misura', w.el).textContent = `${num(w.a)} → ${w === worlds.at(-1) ? '∞' : num(w.b)}`;
     for (const t of $$('.tacche span')) t.textContent = num(+t.dataset.m);
     paint();
   }
@@ -27,7 +27,7 @@
   const dive = $('.tuffo');
   if (dive && root.classList.contains('moto')) {
     const scene = $('.scena'), intro = $('.apertura'), mass = $('.massa'), tier = $('.livello'), dot = $('.cursore'), marks = $('.tacche');
-    const place = (m) => (Math.log10(m) - 1) / 4;
+    const place = (m) => (Math.log10(m) - 1) / 7;
     for (const m of [10, ...worlds.map((w) => w.b)]) {
       const s = document.createElement('span'); s.dataset.m = m; s.style.left = place(m) * 100 + '%'; marks.append(s);
     }
@@ -77,7 +77,7 @@
   }
 
   // --- il file giusto per primo
-  const ua = navigator.userAgent, mine = /Android/.test(ua) ? 'android' : /iPhone|iPad/.test(ua) || (/Mac/.test(ua) && navigator.maxTouchPoints > 1) ? 'iphone' : /Windows/.test(ua) ? 'windows' : /Mac/.test(ua) ? 'mac' : '';
+  const ua = navigator.userAgent, mine = /Android/.test(ua) ? 'android' : /iPhone|iPad/.test(ua) || (/Mac/.test(ua) && navigator.maxTouchPoints > 1) ? 'iphone' : /Windows/.test(ua) ? 'windows' : /Mac/.test(ua) ? 'mac' : /Linux/.test(ua) ? 'linux' : '';
   const row = mine && $(`[data-sistema="${mine}"]`);
   if (row) { row.classList.add('tuo'); root.classList.add('noto'); }
 

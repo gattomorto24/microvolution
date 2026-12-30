@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cancella l'account — MICROVOLUTION</title>
+<meta name="description" content="Come cancellare il proprio account di MICROVOLUTION.">
+<meta name="theme-color" content="#03121d">
+<link rel="icon" href="img/icona.svg" type="image/svg+xml">
+<script>
+(function (d) { var l; try { l = localStorage.getItem('lingua'); } catch (e) {} d.lang = l === 'it' || l === 'en' ? l : (/^it\b/i.test(navigator.language || '') ? 'it' : 'en'); })(document.documentElement);
+</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="testata piena">
+  <a class="marchio" href="./" aria-label="MICROVOLUTION"><img src="img/logo.svg" alt="" width="190" height="20"></a>
+  <nav><button class="lingua" type="button"><span lang="it" aria-label="Switch to English">EN</span><span lang="en" aria-label="Passa all'italiano">IT</span></button></nav>
+</header>
+<main class="lettura">
+<h1><span lang="it">Cancella il tuo account</span><span lang="en">Delete your account</span></h1>
+<p><span lang="it">Account del gioco <strong>MICROVOLUTION</strong>, di Crono Games Studio. Puoi cancellarlo da qui, anche senza avere il gioco.</span><span lang="en">Accounts of the game <strong>MICROVOLUTION</strong>, by Crono Games Studio. You can delete yours here, even without the game.</span></p>
+<form id="cancella">
+  <p><label><span lang="it">Nome utente</span><span lang="en">Username</span><br><input id="nome" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="16" required></label></p>
+  <p><label>Password<br><input id="parola" type="password" autocomplete="current-password" required></label></p>
+  <p><label><input id="sicuro" type="checkbox" required> <span lang="it">Ho capito che non si può annullare.</span><span lang="en">I understand this cannot be undone.</span></label></p>
+  <p><button type="submit" class="via"><span lang="it">Cancella per sempre</span><span lang="en">Delete for good</span></button></p>
+  <p id="esito" role="status" aria-live="polite"></p>
+</form>
+<h2><span lang="it">Dal gioco</span><span lang="en">From the game</span></h2>
+<p><span lang="it">Apri Profilo, poi Account, poi «Cancella l'account».</span><span lang="en">Open Profile, then Account, then “Delete account”.</span></p>
+<h2><span lang="it">Che cosa si cancella</span><span lang="en">What gets deleted</span></h2>
+<p><span lang="it">Subito e per sempre: l'account, la copia dei progressi in rete (DNA, livello, creature, statistiche), la lista degli amici con le richieste, il posto in classifica e gli accessi aperti.</span><span lang="en">Immediately and for good: the account, the online copy of your progress (DNA, level, creatures, statistics), your friend list and requests, your place in the leaderboards and your open sessions.</span></p>
+<p><span lang="it">Restano solo per breve tempo le registrazioni contro gli abusi (tentativi ripetuti, con un'impronta dell'indirizzo Internet). I dati salvati sul tuo dispositivo se ne vanno disinstallando il gioco.</span><span lang="en">Only short-lived anti-abuse records remain (repeated attempts, with a fingerprint of the Internet address). Data saved on your device goes away when you uninstall the game.</span></p>
+<h2><span lang="it">Password dimenticata</span><span lang="en">Forgotten password</span></h2>
+<p><span lang="it">Nel gioco puoi sceglierne una nuova con il codice di recupero ricevuto alla creazione dell'account. Per altri problemi scrivi nelle <a href="https://github.com/gattomorto24/microvolution/issues">segnalazioni su GitHub</a>: sono pubbliche, non metterci password né dati personali.</span><span lang="en">In the game you can choose a new one with the recovery code you got when you created the account. For other problems use the <a href="https://github.com/gattomorto24/microvolution/issues">GitHub issues</a>: they are public, so no passwords or personal data there.</span></p>
+<p><a href="privacy.html"><span lang="it">Informativa sulla privacy</span><span lang="en">Privacy policy</span></a></p>
+</main>
+<footer><p>© 2026 Crono Games Studio</p><p><a href="./"><span lang="it">Torna al sito</span><span lang="en">Back to the site</span></a></p></footer>
+<style>
+  #cancella input[type=text], #cancella input[type=password] { width: 100%; max-width: 22rem; padding: 12px 14px; font: inherit; color: var(--testo); background: var(--fondo-2); border: 1px solid var(--bordo); border-radius: 12px; }
+  #cancella input[type=checkbox] { width: 1.1rem; height: 1.1rem; vertical-align: -2px; }
+  #cancella .via { padding: 12px 22px; font: inherit; font-weight: 600; color: #2a1500; background: var(--avviso); border: 0; border-radius: 12px; cursor: pointer; }
+  #cancella .via:disabled { opacity: .5; }
+  #esito { font-weight: 600; color: var(--testo); }
+</style>
+<script src="script.js"></script>
+<script>
+// Le stesse due chiamate del gioco: accesso, poi cancellazione. La password non lascia il dispositivo: parte solo la sua impronta, su HTTPS.
+(function () {
+  var SITE = "https://wfnhhswnszroofmjebgh.supabase.co/rest/v1/rpc/", KEY = "sb_publishable_L0ALOu8DqG_aB-dyRSrqfw_itDVwg1M";      // chiave pubblica, la stessa del gioco
+  var form = document.getElementById('cancella'), out = document.getElementById('esito'), go = form.querySelector('button');
+  var SAY = {
+    wait: ['Un momento…', 'One moment…'], done: ['Account cancellato.', 'Account deleted.'],
+    ERR_LOGIN: ['Nome utente o password sbagliati.', 'Wrong username or password.'],
+    ERR_RATE: ['Troppi tentativi: riprova tra qualche minuto.', 'Too many attempts: try again in a few minutes.'],
+    other: ['Non è stato possibile cancellare. Controlla la connessione e riprova.', 'Could not delete. Check your connection and try again.']
+  };
+  function say(k) {
+    var t = SAY[k] || SAY.other;
+    out.innerHTML = '<span lang="it"></span><span lang="en"></span>';
+    out.children[0].textContent = t[0];
+    out.children[1].textContent = t[1];
+  }
+  async function call(fn, body) {
+    var r = await fetch(SITE + fn, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY }, body: JSON.stringify(body) });
+    var d = await r.json();
+    if (!r.ok || typeof d.ok !== 'boolean') throw new Error('servizio');
+    return d;
+  }
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var name = document.getElementById('nome').value.trim(), pass = document.getElementById('parola').value;
+    go.disabled = true;
+    say('wait');
+    try {
+      var bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('microvolution|' + name.toLowerCase() + '|' + pass));
+      var seal = Array.from(new Uint8Array(bytes), function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+      var res = await call('mv_acc_login', { p_name: name, p_pass: seal });
+      if (res.ok) res = await call('mv_acc_delete', { p_token: res.token, p_pass: seal });
+      if (res.ok) { form.reset(); say('done'); } else say(res.error);
+    } catch (err) { say('other'); }
+    go.disabled = false;
+  });
+})();
+</script>
+</body>
+</html>
